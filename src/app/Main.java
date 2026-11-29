@@ -1,5 +1,31 @@
 package app;
 
+import exception.RobotKapasiteException;
+import exception.StokYetersizException;
+import model.Urun;
+import model.ElektronikUrun;
+import model.GidaUrunu;
+import model.PaketlemeRobotu;
+import model.Robot;
+import model.Siparis;
+import model.TasimaRobotu;
+import service.SimulasyonThread;
+import service.DepoYonetici;
+import service.RobotSarjThread;
+import util.AgirligaGoreKiyasla;
+import util.DosyaIslemleri;
+import util.KonsolRenk;
+import util.FiyataGoreKiyasla;
+
+import java.util.Scanner;
+import java.util.List;
+import java.util.InputMismatchException;
+import java.util.Comparator;
+import java.util.Collections;
+import java.util.ArrayList;
+import java.time.LocalDate;
+import java.io.IOException;
+
 public class Main {
     public static void main(String[] args) {
         System.out.println("----------------- GOREV YONETIMI -----------------");
