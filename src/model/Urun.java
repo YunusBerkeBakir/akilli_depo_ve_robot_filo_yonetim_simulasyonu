@@ -1,175 +1,211 @@
-package model;
+package tr.edu.nyp.depo.model;
 
-import exception.StokYetersizException;
+import tr.edu.nyp.depo.exception.StokYetersizException;
 
 import java.util.Objects;
 
-public abstract class Urun implements Comparable<Urun>{
-    private static int toplam_urun_cesidi = 0;
+/**
+ * Depodaki tüm ürünlerin ortak niteliklerini tanımlayan soyut (abstract) sınıftır.
+ * Comparable arayüzünü uygulayarak ürün koduna göre doğal sıralama sağlar.
+ */
+public abstract class Urun implements Comparable<Urun> {
+    private static int toplamUrunCesidi = 0;
 
-    private final String urun_kodu;
+    private final String urunKodu;
     private String ad;
     private double fiyat;
-    private int stok_miktari;
-    private float agirlik_kg;
-    private char raf_blok_harfi;
-    private byte raf_kat_no;
-    private int raf_yatay;
-    private int raf_dikey;
+    private int stokMiktari;
+    private float agirlikKg;
+    private char rafBlokHarfi;
+    private byte rafKatNo;
+    private int rafX;
+    private int rafY;
 
-    public Urun(String urun_kodu, String ad, double fiyat, int stok_miktari,
-    float agirlik_kg, char raf_blok_harfi, byte raf_kat_no, int raf_yatay, int raf_dikey)throws StokYetersizException{
-        if(urun_kodu == null || urun_kodu.trim().isEmpty()){
-            throw new IllegalArgumentException("Ürün kodu boş veya null olamaz");
+    /**
+     * Tam parametreli Ürün yapıcısı.
+     *
+     * @param urunKodu     Benzersiz ürün kodu (ör: GDA-101)
+     * @param ad           Ürün adı
+     * @param fiyat        Birim fiyat (TL)
+     * @param stokMiktari  Mevcut stok adedi
+     * @param agirlikKg    Birim ağırlık (kg)
+     * @param rafBlokHarfi Raf blok harfi ('A'-'Z')
+     * @param rafKatNo     Raf kat numarası (1-5)
+     * @param rafX         2B haritada raf X koordinatı
+     * @param rafY         2B haritada raf Y koordinatı
+     * @throws StokYetersizException Stok miktarı negatif girilirse fırlatılır
+     */
+    public Urun(String urunKodu, String ad, double fiyat, int stokMiktari,
+                float agirlikKg, char rafBlokHarfi, byte rafKatNo, int rafX, int rafY) throws StokYetersizException {
+        if (urunKodu == null || urunKodu.trim().isEmpty()) {
+            throw new IllegalArgumentException("Ürün kodu boş veya null olamaz.");
         }
-        this.urun_kodu = urun_kodu.trim().toUpperCase();
+        this.urunKodu = urunKodu.trim().toUpperCase();
         setAd(ad);
         setFiyat(fiyat);
-        setStok_miktari(stok_miktari);
-        setAgirlikKg(agirlik_kg);
-        setRaf_blok_harfi(raf_blok_harfi);
-        setRaf_kat_no(raf_kat_no);
-        setRaf_yatay(raf_yatay);
-        setRaf_dikey(raf_dikey);
-        toplam_urun_cesidi++;
+        setStokMiktari(stokMiktari);
+        setAgirlikKg(agirlikKg);
+        setRafBlokHarfi(rafBlokHarfi);
+        setRafKatNo(rafKatNo);
+        setRafX(rafX);
+        setRafY(rafY);
+        toplamUrunCesidi++;
     }
 
-    public Urun(String urun_kodu, String ad, double fiyat, int stok_miktari, float agirlik_kg)throws StokYetersizException{
-        this(urun_kodu,ad,fiyat,stok_miktari,agirlik_kg,'A',(byte)1, 1, 1);
+
+    /** Varsayılan raf konumu ('A' blok, 1. kat, koordinat 1,1) ile ürün oluşturan yapıcı.*/
+
+    public Urun(String urunKodu, String ad, double fiyat, int stokMiktari, float agirlikKg) throws StokYetersizException {
+        this(urunKodu, ad, fiyat, stokMiktari, agirlikKg, 'A', (byte) 1, 1, 1);
     }
 
-    public abstract String kategori_getir();
+    /**
+     * Ürünün ait olduğu kategoriyi döndüren soyut metot.
+     * @return Kategori adı
+     * */
+    public abstract String kategoriGetir();
 
-    public abstract boolean ozel_kosul_gerekli_mi();
+    /**
+     * Ürünün soğuk zincir veya kırılganlık gibi özel taşıma koşulu gerektirip gerektirmediğini belirten soyut metot.
+     * @return Özel koşul gerekiyorsa true
+     * */
+    public abstract boolean ozelKosulGerekliMi();
 
-    public double toplam_stok_degeri(){
-        return this.stok_miktari * this.fiyat;
+    /**
+     * Ürünün depodaki toplam parasal stok değerini hesaplar (implicit int -> double dönüşümü).
+     * @return Toplam stok değeri (TL)
+     * */
+    public double toplamStokDegeri() {
+        return this.stokMiktari * this.fiyat;
     }
 
-    public String raf_konum_kodu(){
-        String blok = String.valueOf(raf_blok_harfi).toUpperCase();
-        return blok + "-0" + raf_kat_no + " (" + raf_yatay + "," + raf_dikey + ")";
+    /**
+     * Ürünün raf konum kodunu biçimlendirerek döndürür (String metotları kullanımı).
+     * @return Raf konum kodu (ör: A-02 [3,4])
+     */
+    public String rafKonumKodu() {
+        String blok = String.valueOf(rafBlokHarfi).toUpperCase();
+        return blok + "-0" + rafKatNo + " (" + rafX + "," + rafY + ")";
     }
 
-    public static int getToplam_urun_cesidi(){
-        return toplam_urun_cesidi;
+    public static int getToplamUrunCesidi() {
+        return toplamUrunCesidi;
     }
 
-    public String getUrun_kodu(){
-        return urun_kodu;
+    public String getUrunKodu() {
+        return urunKodu;
     }
 
-    public String getAd(){
+    public String getAd() {
         return ad;
     }
 
-    public void setAd(String ad){
-        if(ad == null || ad.trim().isEmpty()){
+    public void setAd(String ad) {
+        if (ad == null || ad.trim().isEmpty()) {
             throw new IllegalArgumentException("Ürün adı boş veya null olamaz.");
         }
         this.ad = ad.trim();
     }
 
-    public double getFiyat(){
+    public double getFiyat() {
         return fiyat;
     }
 
-    public void setFiyat(double fiyat){
-        if(fiyat <= 0){
-            throw new IllegalArgumentException("Ürün fiyatı 0'dan bütük olmalıdır: "+fiyat);
+    public void setFiyat(double fiyat) {
+        if (fiyat <= 0) {
+            throw new IllegalArgumentException("Ürün fiyatı 0'dan büyük olmalıdır: " + fiyat);
         }
         this.fiyat = fiyat;
     }
 
-    public int getStok_miktari(){
-        return stok_miktari;
+    public int getStokMiktari() {
+        return stokMiktari;
     }
 
-    public void setStok_miktari(int stok_miktari)throws StokYetersizException{
-        if(stok_miktari < 0){
-            throw new StokYetersizException(this.urun_kodu, this.stok_miktari, Math.abs(stok_miktari));
+    public void setStokMiktari(int stokMiktari) throws StokYetersizException {
+        if (stokMiktari < 0) {
+            throw new StokYetersizException(this.urunKodu, this.stokMiktari, Math.abs(stokMiktari));
         }
-        this.stok_miktari = stok_miktari;
+        this.stokMiktari = stokMiktari;
     }
 
-    public float getAgirlik_kg(){
-        return agirlik_kg;
+    public float getAgirlikKg() {
+        return agirlikKg;
     }
 
-    public void setAgirlikKg(float agirlik_kg){
-        if (agirlik_kg <= 0){
-            throw new IllegalArgumentException("Ürün ağırlığı 0'dan büyük olmalıdır.");
+    public void setAgirlikKg(float agirlikKg) {
+        if (agirlikKg <= 0) {
+            throw new IllegalArgumentException("Ürün ağırlığı 0'dan büyük olmalıdır: " + agirlikKg);
         }
-        this.agirlik_kg = agirlik_kg;
+        this.agirlikKg = agirlikKg;
     }
 
-    public char getRaf_blok_harfi() {
-        return raf_blok_harfi;
+    public char getRafBlokHarfi() {
+        return rafBlokHarfi;
     }
 
-    public void setRaf_blok_harfi(char raf_blok_harfi) {
-        char buyuk_harf = Character.toUpperCase(raf_blok_harfi);
-        if(buyuk_harf < 'A' || buyuk_harf > 'Z'){
-            throw  new IllegalArgumentException("Raf blok harfi A-Z arasında olmalıdır.");
+    public void setRafBlokHarfi(char rafBlokHarfi) {
+        char buyukHarf = Character.toUpperCase(rafBlokHarfi);
+        if (buyukHarf < 'A' || buyukHarf > 'Z') {
+            throw new IllegalArgumentException("Raf blok harfi A-Z arasında olmalıdır.");
         }
-        this.raf_blok_harfi = buyuk_harf;
+        this.rafBlokHarfi = buyukHarf;
     }
 
-    public byte getRaf_kat_no() {
-        return raf_kat_no;
+    public byte getRafKatNo() {
+        return rafKatNo;
     }
 
-    public void setRaf_kat_no(byte raf_kat_no) {
-        if(raf_kat_no <1 || raf_kat_no > 10){
-            throw new IllegalArgumentException("Raf kat numarası 1-10 arasında olmalıdır. ");
+    public void setRafKatNo(byte rafKatNo) {
+        if (rafKatNo < 1 || rafKatNo > 10) {
+            throw new IllegalArgumentException("Raf kat numarası 1-10 arasında olmalıdır.");
         }
-        this.raf_kat_no = raf_kat_no;
+        this.rafKatNo = rafKatNo;
     }
 
-    public int getRaf_yatay() {
-        return raf_yatay;
+    public int getRafX() {
+        return rafX;
     }
 
-    public void setRaf_yatay(int raf_yatay){
-        if(raf_yatay < 0 || raf_yatay >= 10){
-            throw new IllegalArgumentException("Raf yatay konumu 0-9 arasında olmalıdır.");
+    public void setRafX(int rafX) {
+        if (rafX < 0 || rafX >= 10) {
+            throw new IllegalArgumentException("Raf X koordinatı 0-9 arasında olmalıdır.");
         }
-        this.raf_yatay = raf_yatay;
+        this.rafX = rafX;
     }
 
-    public int getRaf_dikey() {
-        return raf_dikey;
+    public int getRafY() {
+        return rafY;
     }
 
-    public void setRaf_dikey(int raf_dikey){
-        if(raf_dikey < 0 || raf_dikey >= 10){
-            throw new IllegalArgumentException("Raf dikey konumu 0-9 arasında olmalıdır.");
+    public void setRafY(int rafY) {
+        if (rafY < 0 || rafY >= 10) {
+            throw new IllegalArgumentException("Raf Y koordinatı 0-9 arasında olmalıdır.");
         }
-        this.raf_dikey = raf_dikey;
+        this.rafY = rafY;
     }
 
     @Override
-    public int compareTo(Urun diger){
-        return this.urun_kodu.compareTo(diger.urun_kodu);
+    public int compareTo(Urun diger) {
+        return this.urunKodu.compareTo(diger.urunKodu);
     }
 
     @Override
-    public boolean equals(Object o){
-        if(this == o) return true;
-        if(!(o instanceof Urun)) return false;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Urun)) return false;
         Urun urun = (Urun) o;
-        return Objects.equals(urun_kodu,urun.urun_kodu);
+        return Objects.equals(urunKodu, urun.urunKodu);
     }
 
     @Override
-    public int hashCode(){
-        return Objects.hash(urun_kodu);
+    public int hashCode() {
+        return Objects.hash(urunKodu);
     }
 
     @Override
-    public String toString(){
+    public String toString() {
         return String.format("[%s] %-18s | Kat: %-10s | Fiyat: %8.2f TL | Stok: %4d | Ağırlık: %5.2f kg | Raf: %s",
-                urun_kodu, ad, kategori_getir(), fiyat, stok_miktari, agirlik_kg, raf_konum_kodu());
+                urunKodu, ad, kategoriGetir(), fiyat, stokMiktari, agirlikKg, rafKonumKodu());
     }
 }
-
