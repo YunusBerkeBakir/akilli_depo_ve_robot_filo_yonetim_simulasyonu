@@ -1,4 +1,4 @@
 package model;
 
-public class TasimaRobotu {
+public class TasimaRobotu extends Robot{
 }
