@@ -1,12 +1,29 @@
 package model;
 
-public class SarjEdilebilir {
-    public int bataryaOlcu() {
-        return 0;
-    }
+/**
+ * Batarya ile çalışan ve şarj istasyonunda enerji doldurabilen
+ * robotların uygulaması gereken arayüzdür (Interface).
+ */
+public interface SarjEdilebilir {
 
-    public String sarjDurumuGetir() {
-        return null;
-    }
-    void sarjEt(){}
+    /**
+     * Robotun bataryasını belirtilen yüzde kadar doldurur.
+     *
+     * @param miktar Eklenecek batarya yüzdesi
+     */
+    void sarjEt(int miktar);
+
+    /**
+     * Robotun güncel batarya seviyesini yüzde olarak döndürür.
+     *
+     * @return Batarya yüzdesi (0-100)
+     */
+    int bataryaOlcu();
+
+    /**
+     * Batarya durumunu metinsel olarak raporlar.
+     *
+     * @return Batarya durum özeti
+     */
+    String sarjDurumuGetir();
 }
