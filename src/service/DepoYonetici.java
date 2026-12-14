@@ -32,7 +32,7 @@ public class DepoYonetici {
     private final Depo<Urun> genel_depo;
     private final List<Robot> robot_filosu;
     private final Set<Urun> benzersiz_urun_seti;
-    private final Map<String,Siparis> raf_urun_haritasi;
+    private final Map<String,List<Urun>> raf_urun_haritasi;
     private final Map<String, Siparis> siparis_haritasi;
 
     private DepoYonetici(){
@@ -66,7 +66,7 @@ public class DepoYonetici {
 
     void raf_hizalamasini_kontrol_et(){
         for(Urun u : genel_depo.tum_urunleri_getir()){
-            depo_grid[u.getRaf_yatay()][u.getRaf_dikey()] = 1;
+            depo_grid[u.getRafX()][u.getRafY()] = 1;
         }
     }
 
@@ -75,19 +75,19 @@ public class DepoYonetici {
             return false;
         }
         if(benzersiz_urun_seti.contains(urun)){
-            System.out.println(KonsolRenk.uyari("Bu ürün kodu zaten depoda mevcut: "+urun.getUrun_kodu()));
+            System.out.println(KonsolRenk.uyari("Bu ürün kodu zaten depoda mevcut: "+urun.getUrunKodu()));
             return false;
         }
-        int mevcut_hucre = depo_grid[urun.getRaf_yatay()][urun.getRaf_dikey()];
+        int mevcut_hucre = depo_grid[urun.getRafX()][urun.getRafY()];
         if(mevcut_hucre == 2 || mevcut_hucre == 3 ){
             System.out.println(KonsolRenk.hata("Seçilen koordinatta şarj veya paketleme istasyonu bulunuyor!"));
             return false;
         }
         genel_depo.urun_ekle(urun);
         benzersiz_urun_seti.add(urun);
-        depo_grid[urun.getRaf_yatay()][urun.getRaf_dikey()] = 1;
+        depo_grid[urun.getRafX()][urun.getRafY()] = 1;
 
-        String blok_anahtari = String.valueOf(urun.getRaf_blok_harfi());
+        String blok_anahtari = String.valueOf(urun.getRafBlokHarfi());
         raf_urun_haritasi.computeIfAbsent(blok_anahtari, k -> new ArrayList<>()).add(urun);
         raf_hizalamasini_kontrol_et();
         return true;
@@ -99,7 +99,7 @@ public class DepoYonetici {
         }
         String temiz_kod = urun_kodu.trim().toUpperCase().replace(" ","");
         for (Urun u : genel_depo.tum_urunleri_getir()){
-            if(u.getUrun_kodu().equalsIgnoreCase(temiz_kod)){
+            if(u.getUrunKodu().equalsIgnoreCase(temiz_kod)){
                 return u;
             }
         }
@@ -128,7 +128,7 @@ public class DepoYonetici {
         }
         genel_depo.urun_cikar(hedef);
         benzersiz_urun_seti.remove(hedef);
-        String blok = String.valueOf(hedef.getRaf_blok_harfi());
+        String blok = String.valueOf(hedef.getRafBlokHarfi());
         if(raf_urun_haritasi.containsKey(blok)){
             raf_urun_haritasi.get(blok).remove(hedef);
         }
@@ -140,10 +140,10 @@ public class DepoYonetici {
         if(urun == null){
             throw new StokYetersizException("Ürün bulunamadı: "+urun_kodu);
         }
-        if (urun.getStok_miktari()<miktar){
-            throw new StokYetersizException(urun_kodu,urun.getStok_miktari(),miktar);
+        if (urun.getStokMiktari()<miktar){
+            throw new StokYetersizException(urun_kodu,urun.getStokMiktari(),miktar);
         }
-        urun.setStok_miktari(urun.getStok_miktari()-miktar);
+        urun.setStokMiktari(urun.getStokMiktari()-miktar);
     }
     public void robot_ekle(Robot robot){
         if(robot != null && !robot_filosu.contains(robot)){
@@ -151,22 +151,22 @@ public class DepoYonetici {
         }
     }
     public TasimaRobotu en_uygun_robotu_sec(Urun hedef_urun, int adet){
-        double toplam_agirlik = hedef_urun.getAgirlik_kg() * adet;
+        double toplam_agirlik = hedef_urun.getAgirlikKg() * adet;
         TasimaRobotu en_iyi_robot = null;
         double en_yuksek_skor = -Double.MAX_VALUE;
 
         for(Robot r : robot_filosu){
             if(!(r instanceof TasimaRobotu)){
-                continue;;
+                continue;
             }
             TasimaRobotu tr = (TasimaRobotu) r;
             if(tr.getDurum()!=RobotDurumu.BOSTA || !tr.isAktifMi()){
                 continue;
             }
-            if (tr.bataryaOlcu()<=Robot.KRITIK_BATARYA_ESİGİ){
-                continue;;
+            if (tr.bataryaOlcu()<=Robot.KRITIK_BATARYA_ESIGI){
+                continue;
             }
-            int mesafe = MesafeHesaplayici.manhattan_mesafesi_hesapla(tr.getKonum_yatay(), tr.getKonum_dikey(), hedef_urun.getRaf_yatay(), hedef_urun.getRaf_dikey());
+            int mesafe = MesafeHesaplayici.manhattan_mesafesi_hesapla(tr.getKonumX(), tr.getKonumY(), hedef_urun.getRafX(), hedef_urun.getRafY());
             double skor = MesafeHesaplayici.uygunluk_skoru_hesapla(tr.bataryaOlcu(),mesafe,tr.getTasimaKapasitesi(),toplam_agirlik);
 
             if (skor > 0 && skor > en_yuksek_skor){
@@ -191,11 +191,11 @@ public class DepoYonetici {
         if(urun == null){
             throw new StokYetersizException("Sipariş verilmek istenen ürün sistemde yok: "+urun_kodu);
         }
-        if (urun.setStok_miktari()<adet){
-            throw new StokYetersizException(urun.getUrun_kodu(),urun.getStok_miktari(),adet);
+        if (urun.getStokMiktari() <adet){
+            throw new StokYetersizException(urun.getUrunKodu(),urun.getStokMiktari(),adet);
         }
 
-        Siparis siparis = new Siparis(urun.getUrun_kodu(),adet);
+        Siparis siparis = new Siparis(urun.getUrunKodu(),adet);
         TasimaRobotu secilen_robot = en_uygun_robotu_sec(urun,adet);
         if (secilen_robot != null){
             siparis.setAtananRobotId(secilen_robot.getRobotId());
@@ -265,12 +265,12 @@ public class DepoYonetici {
                 }
             }
 
-            if (robotFilosu.isEmpty()) {
-                robotEkle(new TasimaRobotu("AGV-01", "Atlas-T100", 95, 1, 1, 3, 250.0));
-                robotEkle(new TasimaRobotu("AGV-02", "Titan-T200", 78, 4, 4, 2, 400.0));
-                robotEkle(new TasimaRobotu("AGV-03", "Swift-T50", 18, 7, 2, 4, 150.0));
-                robotEkle(new PaketlemeRobotu("PKG-01", "PackMaster-X1", 90, 25, (short) 1));
-                robotEkle(new PaketlemeRobotu("PKG-02", "PackMaster-X2", 85, 30, (short) 2));
+            if (robot_filosu.isEmpty()) {
+                robot_ekle(new TasimaRobotu("AGV-01", "Atlas-T100", 95, 1, 1, 3, 250.0));
+                robot_ekle(new TasimaRobotu("AGV-02", "Titan-T200", 78, 4, 4, 2, 400.0));
+                robot_ekle(new TasimaRobotu("AGV-03", "Swift-T50", 18, 7, 2, 4, 150.0));
+                robot_ekle(new PaketlemeRobotu("PKG-01", "PackMaster-X1", 90, 25, (short) 1));
+                robot_ekle(new PaketlemeRobotu("PKG-02", "PackMaster-X2", 85, 30, (short) 2));
             }
         }
 
@@ -282,7 +282,7 @@ public class DepoYonetici {
             sb.append("Toplam Stok Adedi    : ").append(istatistik.toplam_stok_adedi()).append(" ");
             sb.append("Toplam Envanter Değeri: ").append(String.format("%.2f TL", istatistik.toplam_envanter_degeri())).append(" ");
             sb.append("Aktif Robot Sayısı   : ").append(robot_filosu.size()).append(" ");
-            sb.append("Düşük Bataryalı Robot: ").append(istatistik.dusukBataryaliRobotSayisi()).append(" ");
+            sb.append("Düşük Bataryalı Robot: ").append(istatistik.dusuk_bataryali_robot_sayisi()).append(" ");
             sb.append("Toplam Sipariş Sayısı: ").append(siparis_haritasi.size()).append(" ");
             sb.append("Desteklenen Kategoriler: ");
             for (int i = 0; i < RAF_KATEGORILERI.length; i++) {
@@ -303,7 +303,7 @@ public class DepoYonetici {
         public int toplam_stok_adedi(){
             int toplam = 0;
             for (Urun u : genel_depo.tum_urunleri_getir()){
-                toplam += u.getStok_miktari();
+                toplam += u.getStokMiktari();
             }
             return toplam;
         }
@@ -311,7 +311,7 @@ public class DepoYonetici {
 
         public int dusuk_bataryali_robot_sayisi(){
             int sayac = 0;
-            for (Robot r : return robot_filosu){
+            for (Robot r : robot_filosu){
                 if(r.getBataryaSeviyesi() <= Robot.KRITIK_BATARYA_ESIGI){
                     sayac++;
                 }

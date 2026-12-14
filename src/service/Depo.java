@@ -59,7 +59,7 @@ public class Depo <T extends Urun>{
     public double toplam_envanter_degeri(List<? extends Urun> urun_listesi){
         double toplam = 0.0;
         for (Urun u : urun_listesi){
-            toplam += u.toplam_stok_degeri();
+            toplam += u.toplamStokDegeri();
         }
         return toplam;
     }

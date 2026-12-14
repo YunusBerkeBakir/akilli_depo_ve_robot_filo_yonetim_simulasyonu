@@ -34,7 +34,7 @@ public class SimulasyonThread extends Thread {
             yonetici.stok_dus(hedef_urun.getUrunKodu(),siparis.getAdet());
 
             siparis.setDurum(SiparisDurumu.TASINIYOR);
-            tasima_robotu.setAktifSiparisNno(siparis.getSiparisNo());
+            tasima_robotu.setAktifSiparisNo(siparis.getSiparisNo());
             tasima_robotu.hedefeGit(hedef_urun.getRafX(),hedef_urun.getRafY());
             Thread.sleep(400);
 
@@ -47,7 +47,7 @@ public class SimulasyonThread extends Thread {
                 paketleme_robotu.gorevYap();
             }
             siparis.setDurum(SiparisDurumu.TAMAMLANDI);
-            tasima_robotu.setAktifSiparisNno("YOK");
+            tasima_robotu.setAktifSiparisNo("YOK");
             System.out.println(KonsolRenk.basari("[" + getName() + "] " + siparis.getSiparisNo()
                     + " başarıyla tamamlandı! Kalan stok (" + hedef_urun.getUrunKodu() + "): "
                     + hedef_urun.getStokMiktari()));
