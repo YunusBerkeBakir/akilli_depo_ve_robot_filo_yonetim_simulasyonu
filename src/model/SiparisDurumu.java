@@ -1,8 +1,23 @@
 package model;
 
-public class SiparisDurumu {
-    public static final Object TASINIYOR = null;
-    public static final Object PAKETLENIYOR = null;
-    public static final Object TAMAMLANDI = null;
-    public static final Object IPTAL = null;
+/**
+ * Depo siparişlerinin yaşam döngüsü aşamalarını tanımlayan Enum yapısıdır.
+ */
+public enum SiparisDurumu {
+    BEKLEMEDE("Beklemede"),
+    ROBOT_ATANDI("Robot Atandı"),
+    TASINIYOR("Raftan Paketleme Alanına Taşınıyor"),
+    PAKETLENIYOR("Paketleme İstasyonunda"),
+    TAMAMLANDI("Tamamlandı"),
+    IPTAL("İptal Edildi");
+
+    private final String aciklama;
+
+    SiparisDurumu(String aciklama) {
+        this.aciklama = aciklama;
+    }
+
+    public String getAciklama() {
+        return aciklama;
+    }
 }
